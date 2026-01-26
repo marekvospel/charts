@@ -1,0 +1,9 @@
+apiVersion: v2
+name: vospelcz
+description: A helm chart for my personal website
+
+type: application
+
+version: 0.1.0
+
+appVersion: "0.0.0"

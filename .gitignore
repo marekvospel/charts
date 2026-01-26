@@ -1,0 +1,5 @@
+# Ignore packaged charts (the .tgz files created by 'helm package')
+*.tgz
+
+# Helm temporary folders
+.helm/
