@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "synapse.fullname" . }}-main
+  labels:
+    {{- include "synapse.main.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.main.service.type }}
+  ports:
+    - port: {{ .Values.main.service.port }}
+      targetPort: 8008
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "synapse.main.selectorLabels" . | nindent 4 }}

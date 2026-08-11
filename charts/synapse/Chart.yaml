@@ -1,0 +1,9 @@
+apiVersion: v2
+name: synapse
+description: Matrix homeserver
+
+type: application
+
+version: 0.1.0
+
+appVersion: "1.158.0"

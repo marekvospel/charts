@@ -3,3 +3,6 @@
 
 # Helm temporary folders
 .helm/
+
+*.local
+*.local.yaml

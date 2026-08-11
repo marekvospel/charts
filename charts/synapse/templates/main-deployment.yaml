@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "synapse.fullname" . }}-main
+  labels:
+    {{- include "synapse.main.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "synapse.main.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.main.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "synapse.main.labels" . | nindent 8 }}
+        {{- with .Values.main.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/usr/local/bin/python"]
+          args:
+            - '-m'
+            - 'synapse.app.homeserver'
+            - '--config-path'
+            - '/config/config/homeserver.yaml'
+          ports:
+            - name: http
+              containerPort: {{ .Values.main.service.port }}
+              protocol: TCP
+          livenessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            httpGet:
+              path: /health
+              port: {{ .Values.main.service.port }}
+            timeoutSeconds: 1
+          readinessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            httpGet:
+              path: /health
+              port: {{ .Values.main.service.port }}
+            timeoutSeconds: 1
+          {{- with .Values.main.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- with .Values.main.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            - name: synapse-config
+              readOnly: true
+              mountPath: /config/config
+            - name: synapse-signing-key
+              readOnly: true
+              mountPath: /config/signing-key
+      volumes:
+        {{- with .Values.main.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        - name: synapse-config
+          configMap:
+            name: {{ include "synapse.fullname" . }}
+        - name: synapse-signing-key
+          secret:
+            secretName: {{ include "synapse.fullname" . }}-signing-key
+      {{- with .Values.main.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.main.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.main.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
